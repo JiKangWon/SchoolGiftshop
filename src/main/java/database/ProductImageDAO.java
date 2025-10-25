@@ -115,4 +115,27 @@ public class ProductImageDAO {
         }
         return res;
     }
+    //lay danh sach
+    public static ArrayList<ProductImage> selectByProductId(Long productId) {
+        ArrayList<ProductImage> arr = new ArrayList<>();
+        try {
+            Connection conn = JDBCUtil.getConnection();
+            String sql = "SELECT * FROM product_images WHERE product_id = ?";
+            PreparedStatement st = conn.prepareStatement(sql);
+            st.setLong(1, productId);
+            ResultSet rs = st.executeQuery();
+            while (rs.next()) {
+                Long id = rs.getObject("id", Long.class);
+                Product product = ProductDAO.selectById(productId);
+                String imgLink = rs.getString("imgLink");
+                arr.add(new ProductImage(id, product, imgLink));
+            }
+            rs.close();
+            st.close();
+            JDBCUtil.closeConnection(conn);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return arr;
+    }
 }
